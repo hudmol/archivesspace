@@ -10,7 +10,8 @@ class MOMAFindingAidIndexer
 
   def initialize(backend_url = nil)
     @client = ASpaceIndexerClient.new(backend_url)
-    @time_to_sleep = AppConfig[:solr_indexing_frequency_seconds].to_i
+    @time_to_sleep = AppConfig[:moma_solr_indexing_frequency_seconds].to_i rescue nil
+    @time_to_sleep ||= AppConfig[:solr_indexing_frequency_seconds].to_i
 
     @indexer_name = 'MOMAFindingAidIndexer'
     @state = AppConfig[:index_state_class].constantize.new("moma_findingaid_indexer_state")
