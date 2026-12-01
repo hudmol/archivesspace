@@ -280,5 +280,9 @@ module FindingAid
           }
       end
     end
+
+    def build_pui_url(path)
+      AppConfig[:public_proxy_prefix].gsub(/\/?$/, '') + (path.start_with?('/') ? path : "/#{path}")
+    end
   end
 end
