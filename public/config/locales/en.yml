@@ -187,6 +187,7 @@ en:
       langcode: Language
       digital_object_type_enum_s: Type
       extent_type_enum_s: Extent
+      moma_classification: Classification
 
   search_sorting:
     sort_by: "Sort by:"

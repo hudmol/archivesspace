@@ -5,7 +5,7 @@ class SearchController < ApplicationController
 
   before_action :validate_params
 
-  DEFAULT_SEARCH_FACET_TYPES = ['repository', 'primary_type', 'subjects', 'published_agents', 'langcode']
+  DEFAULT_SEARCH_FACET_TYPES = ['repository', 'primary_type', 'subjects', 'published_agents', 'langcode', 'moma_classification']
   DEFAULT_SEARCH_OPTS = {
 #    'sort' => 'title_sort asc',
     'resolve[]' => ['repository:id', 'resource:id@compact_resource', 'ancestors:id@compact_resource', 'linked_instance_uris:id'],

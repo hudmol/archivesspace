@@ -741,6 +741,8 @@ class IndexerCommon
       if records_with_classifications.include?(doc['primary_type']) && record['record']['classifications'].length > 0
         doc['classification_paths'] = record['record']['classifications'].map { |c| ASUtils.to_json(c['_resolved']['path_from_root']) }
         doc['classification_uris'] = record['record']['classifications'].map { |c| c['ref'] }
+
+        doc['moma_classification'] = record['record']['classifications'].map { |c| c['_resolved']['title'] }
       end
     }
 
