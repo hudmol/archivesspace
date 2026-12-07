@@ -104,7 +104,7 @@ module FindingAid
         if part.match?(%r{\A<table\b[^>]*>.*?</table\s*>\z}m)
           [cals_to_html(part)]
         else
-          part.split(/\n[ \t]*\n/)
+          part.split(%r{\n[ \t]*\n|(?=<p\b[^>]*>)}i)
               .map(&:strip)
               .reject(&:empty?)
               .map { |para| "<p>#{ead_inline(para).gsub(/\n[ \t]*/, '<br>')}</p>" }
