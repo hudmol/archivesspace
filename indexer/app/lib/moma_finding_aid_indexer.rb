@@ -57,6 +57,24 @@ class MOMAFindingAidIndexer
 
         all_ids = JSONModel::HTTP.get_json(JSONModel(record_type).uri_for, :all_ids => true, :modified_since => modified_since)
 
+        has_digital_object_map = {}
+        if record_type == :archival_object
+          log("Precalculating #{record_type} with digital object instances")
+          completed = 0
+          all_ids.each_slice(100) do |subset|
+            JSONModel(record_type).all(:id_set => subset.join(","), 'resolve[]' =>['digital_object']).each do |record|
+              if FindingAid::Helpers.digital_instances?(record)
+                has_digital_object_map[record['uri']] = true
+                Array(record['ancestors']).each do |ancestor|
+                  has_digital_object_map[ancestor['ref']] = true
+                end
+              end
+            end
+            completed += subset.length
+            log("Precalculating #{record_type} with digital object instances: #{completed} of #{all_ids.length}")
+          end
+        end
+
         updates_since_last_commit = 0
         total_update_count = 0
 
@@ -87,7 +105,7 @@ class MOMAFindingAidIndexer
 
                   collection_uri = extract_collection_uri(record)
 
-                  index_record_as_fragment(record, collection_uri, solr_updates)
+                  index_record_as_fragment(record, collection_uri, solr_updates, has_digital_object_map)
 
                   lock.synchronize do
                     collections_processed << collection_uri
@@ -213,11 +231,13 @@ class MOMAFindingAidIndexer
     json
   end
 
-  def index_record_as_fragment(aspace_record, collection_uri, solr_updates)
+  def index_record_as_fragment(aspace_record, collection_uri, solr_updates, has_digital_object_map)
     update = {}
 
     if aspace_record.publish
       json = clean_for_mapping(aspace_record.to_hash(:trusted))
+
+      json['has_digital_object'] = has_digital_object_map.fetch(aspace_record.uri, false)
 
       html = if aspace_record.jsonmodel_type == 'resource'
                @renderer.render_resource(json)
