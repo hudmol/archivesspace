@@ -57,22 +57,34 @@ class MOMAFindingAidIndexer
 
         all_ids = JSONModel::HTTP.get_json(JSONModel(record_type).uri_for, :all_ids => true, :modified_since => modified_since)
 
-        has_digital_object_map = {}
+        has_digital_object_map = java.util.concurrent.ConcurrentHashMap.new
         if record_type == :archival_object
           log("Precalculating #{record_type} with digital object instances")
-          completed = 0
-          all_ids.each_slice(100) do |subset|
-            JSONModel(record_type).all(:id_set => subset.join(","), 'resolve[]' =>['digital_object']).each do |record|
-              if FindingAid::Helpers.digital_instances?(record)
-                has_digital_object_map[record['uri']] = true
-                Array(record['ancestors']).each do |ancestor|
-                  has_digital_object_map[ancestor['ref']] = true
+
+          completed = java.util.concurrent.atomic.AtomicInteger.new(0)
+
+          all_ids.each_slice([all_ids.length / 4, 1].max).map do |thread_subset|
+            session = JSONModel::HTTP.current_backend_session
+
+            Thread.new do
+              JSONModel.set_repository(repository.id)
+              JSONModel::HTTP.current_backend_session = session
+
+              thread_subset.each_slice(100) do |subset|
+                JSONModel(record_type).all(:id_set => subset.join(","), 'resolve[]' =>['digital_object']).each do |record|
+                  if FindingAid::Helpers.digital_instances?(record)
+                    has_digital_object_map[record['uri']] = true
+                    Array(record['ancestors']).each do |ancestor|
+                      has_digital_object_map[ancestor['ref']] = true
+                    end
+                  end
                 end
+                completed.add_and_get(subset.length)
               end
+
+              log("Precalculating #{record_type} with digital object instances: #{completed.get} of #{all_ids.length}")
             end
-            completed += subset.length
-            log("Precalculating #{record_type} with digital object instances: #{completed} of #{all_ids.length}")
-          end
+          end.each(&:join)
         end
 
         updates_since_last_commit = 0
