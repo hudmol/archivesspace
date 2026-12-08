@@ -20,7 +20,9 @@
 
 <div class="finding-aid-wrapper">
   <section class="finding-aid-nav">
-    <div><label><input type="checkbox" id="toggle-do" /> Show Only Digital Material</label></div>
+    <div class="finding-aid-filters">
+      <label><input type="checkbox" id="toggle-do" /> Show Only Digital Material</label>
+    </div>
     <div class="finding-aid-nav-inner"></div>
   </section>
   <main class="finding-aid">
@@ -78,6 +80,12 @@
       }
       nav.appendChild(link);
     });
+
+    const digitalObjectCount = document.querySelectorAll('.fa-do').length;
+    const doCountBadge = document.createElement('span');
+    doCountBadge.classList.add('record-count', 'badge', 'rounded-pill', 'text-bg-dark');
+    doCountBadge.textContent = digitalObjectCount;
+    document.querySelector('#toggle-do').parentElement.appendChild(doCountBadge);
   });
 </script>
 
