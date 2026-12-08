@@ -101,6 +101,9 @@
     if (nav) {
       nav.scrollTo({ top: 0, behavior: 'instant' });
     }
+    const url = new URL(window.location);
+    url.hash = '';
+    history.replaceState(history.state, '', url);
   });
 
   document.querySelector('#toggle-do').addEventListener('change', (event) => {
