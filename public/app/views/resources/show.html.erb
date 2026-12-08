@@ -83,10 +83,14 @@
     });
 
     const digitalObjectCount = document.querySelectorAll('.fa-do').length;
-    const doCountBadge = document.createElement('span');
-    doCountBadge.classList.add('record-count', 'badge', 'rounded-pill', 'text-bg-dark');
-    doCountBadge.textContent = digitalObjectCount;
-    document.querySelector('#toggle-do').parentElement.appendChild(doCountBadge);
+    if (digitalObjectCount > 0) {
+      const doCountBadge = document.createElement('span');
+      doCountBadge.classList.add('record-count', 'badge', 'rounded-pill', 'text-bg-dark');
+      doCountBadge.textContent = digitalObjectCount;
+      document.querySelector('#toggle-do').parentElement.appendChild(doCountBadge);
+    } else {
+      document.querySelector('#toggle-do').closest('.finding-aid-filters').style.display = 'none';
+    }
   });
 </script>
 
