@@ -74,6 +74,7 @@
       link.textContent = heading.textContent.trim();
       link.style.display = 'block';
       link.style.marginLeft = (level - 1) + 'em';
+      link.setAttribute('title', link.textContent.trim());
 
       if (section.classList.contains('moma-has-do')) {
         link.classList.add('moma-has-do');
