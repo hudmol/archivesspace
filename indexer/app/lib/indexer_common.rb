@@ -742,8 +742,11 @@ class IndexerCommon
         doc['classification_paths'] = record['record']['classifications'].map { |c| ASUtils.to_json(c['_resolved']['path_from_root']) }
         doc['classification_uris'] = record['record']['classifications'].map { |c| c['ref'] }
 
-        # FIXME only return published classifications
-        doc['moma_classification'] = record['record']['classifications'].map { |c| c['_resolved']['title'] }
+        # MOMA-specific: index the published classification titles for use in the PUI
+        doc['moma_classification'] =
+          record['record']['classifications']
+            .select { |c| c['_resolved']['publish'] }
+            .map { |c| c['_resolved']['title'] }
       end
     }
 
