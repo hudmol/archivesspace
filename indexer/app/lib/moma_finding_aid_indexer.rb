@@ -59,7 +59,7 @@ class MOMAFindingAidIndexer
 
         has_digital_object_map = java.util.concurrent.ConcurrentHashMap.new
         if record_type == :archival_object
-          log("Precalculating #{record_type} with digital object instances")
+          log("Precalculating #{record_type} with digital object links")
 
           completed = java.util.concurrent.atomic.AtomicInteger.new(0)
 
@@ -67,22 +67,28 @@ class MOMAFindingAidIndexer
             session = JSONModel::HTTP.current_backend_session
 
             Thread.new do
-              JSONModel.set_repository(repository.id)
-              JSONModel::HTTP.current_backend_session = session
+              begin
+                JSONModel.set_repository(repository.id)
+                JSONModel::HTTP.current_backend_session = session
 
-              thread_subset.each_slice(100) do |subset|
-                JSONModel(record_type).all(:id_set => subset.join(","), 'resolve[]' =>['digital_object']).each do |record|
-                  if FindingAid::Helpers.digital_instances?(record)
-                    has_digital_object_map[record['uri']] = true
-                    Array(record['ancestors']).each do |ancestor|
-                      has_digital_object_map[ancestor['ref']] = true
+                thread_subset.each_slice(100) do |subset|
+                  JSONModel(record_type).all(:id_set => subset.join(","), 'resolve[]' =>['digital_object']).each do |record|
+                    if FindingAid::Helpers.digital_object_links?(record)
+                      has_digital_object_map[record['uri']] = true
+                      Array(record['ancestors']).each do |ancestor|
+                        has_digital_object_map[ancestor['ref']] = true
+                      end
                     end
                   end
+                  completed.add_and_get(subset.length)
+                  log("Precalculating #{record_type} with digital object links: #{completed.get} of #{all_ids.length}")
                 end
-                completed.add_and_get(subset.length)
+              rescue Exception => e
+                Log.error(e)
+                Log.error(e.backtrace.join("\n"))
+                Log.error(e.inspect)
+                raise e
               end
-
-              log("Precalculating #{record_type} with digital object instances: #{completed.get} of #{all_ids.length}")
             end
           end.each(&:join)
         end

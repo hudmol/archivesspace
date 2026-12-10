@@ -266,19 +266,31 @@ module FindingAid
       sc['indicator_3'] || sc['indicator_2'] || sc['indicator'] || ''
     end
 
-    def digital_instances?(record)
-      !digital_instances(record).empty?
+    def digital_object_links?(record)
+      !digital_object_links(record).empty?
     end
 
-    def digital_instances(record)
-      Array(record['instances'])
-        .select { |i| i.dig('digital_object', '_resolved', 'publish') }
-        .collect do |i|
-          {
-            uri: i['digital_object']['ref'],
-            display_name: i['digital_object']['_resolved']['title']
+    def digital_object_links(record)
+      result = []
+
+      Array(record['instances']).each do |instance|
+        next unless instance.dig('digital_object', '_resolved', 'publish')
+
+        digital_object = instance.dig('digital_object', '_resolved')
+        next unless digital_object
+
+        file_versions = digital_object.dig('file_versions') || []
+        file_versions.each do |file_version|
+          next unless file_version['publish']
+
+          result << {
+            uri: file_version['file_uri'] =~ /^http/i ? file_version['file_uri'] : build_pui_url(file_version['file_uri']),
+            display_name: digital_object['title']
           }
+        end
       end
+
+      result
     end
 
     def build_pui_url(path)

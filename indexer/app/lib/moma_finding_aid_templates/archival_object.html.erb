@@ -32,8 +32,8 @@
     <%= render_note_body(note) %>
   </div>
 <%- end -%>
-<%- digital_instances(record).each do |di| -%>
-  <div class="fa-do"><a href="<%= h(build_pui_url(di[:uri])) %>"><span class="fa fa-file-image-o"></span> <%= h(di[:display_name]) %></a></div>
+<%- digital_object_links(record).each do |di| -%>
+  <div class="fa-do"><a href="<%= h(di[:uri]) %>" target="_blank"><span class="fa fa-file-image-o"></span> <%= h(di[:display_name]) %></a></div>
 <%- end -%>
 </section>
 <%- else -%>
@@ -44,8 +44,8 @@
 <%- ordered_notes(record).each do |note| -%>
     <div class="item-note"><%= render_note_body(note) %></div>
 <%- end -%>
-<%- digital_instances(record).each do |di| -%>
-    <div class="fa-do"><a href="<%= h(build_pui_url(di[:uri])) %>"><span class="fa fa-file-image-o"></span> <%= h(di[:display_name]) %></a></div>
+<%- digital_object_links(record).each do |di| -%>
+    <div class="fa-do"><a href="<%= h(di[:uri]) %>" target="_blank"><span class="fa fa-file-image-o"></span> <%= h(di[:display_name]) %></a></div>
 <%- end -%>
   </div>
   <div class="item-date"><%= h(unit_dates(record)) %></div>
