@@ -19,6 +19,9 @@
 <section class="fa-series moma-item <%= record['has_digital_object'] ? 'moma-has-do' : '' %>" style="--depth: <%= depth(record) %>"<%= record['ref_id'] ? %( id="#{h(record['ref_id'])}") : '' %>>
   <h3 class="series-title">
     <span class="series-name"><%= display_title(record) %></span>
+<%- digital_object_links(record).each do |di| -%>
+    <div class="fa-do"><a href="<%= h(di[:uri]) %>" target="_blank"><span class="fa fa-file-image-o"></span> <%= h(di[:display_name]) %></a></div>
+<%- end -%>
 <%- d = unit_dates(record) -%>
 <%- unless d.empty? -%>
     <span class="unit-date"><%= h(d) %></span>
@@ -32,20 +35,17 @@
     <%= render_note_body(note) %>
   </div>
 <%- end -%>
-<%- digital_object_links(record).each do |di| -%>
-  <div class="fa-do"><a href="<%= h(di[:uri]) %>" target="_blank"><span class="fa fa-file-image-o"></span> <%= h(di[:display_name]) %></a></div>
-<%- end -%>
 </section>
 <%- else -%>
 <div class="fa-item moma-item <%= record['has_digital_object'] ? 'moma-has-do' : '' %>" style="--depth: <%= depth(record) %>"<%= record['ref_id'] ? %( id="#{h(record['ref_id'])}") : '' %>>
   <div class="item-id"><%= h(container_id(record)) %></div>
   <div class="item-body">
     <span class="item-title"><%= display_title(record) %></span>
-<%- ordered_notes(record).each do |note| -%>
-    <div class="item-note"><%= render_note_body(note) %></div>
-<%- end -%>
 <%- digital_object_links(record).each do |di| -%>
     <div class="fa-do"><a href="<%= h(di[:uri]) %>" target="_blank"><span class="fa fa-file-image-o"></span> <%= h(di[:display_name]) %></a></div>
+<%- end -%>
+<%- ordered_notes(record).each do |note| -%>
+    <div class="item-note"><%= render_note_body(note) %></div>
 <%- end -%>
   </div>
   <div class="item-date"><%= h(unit_dates(record)) %></div>
