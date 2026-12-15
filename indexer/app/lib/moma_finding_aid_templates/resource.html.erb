@@ -13,19 +13,6 @@
 <%- if abstract = record['notes'].find{|note| note['type'] == 'abstract'} -%>
   <%= render_note_body(abstract) %>
 <%- end -%>
-<%- if record['id_0'] && !record['id_0'].to_s.empty? -%>
-  <p class="fa-id"><%= h(record['id_0']) %></p>
-<%- end -%>
-<%- fa_meta = [record['finding_aid_author'], record['finding_aid_date'],
-               record['finding_aid_language_note'], record['finding_aid_edition_statement']]
-              .compact.map(&:to_s).reject(&:empty?) -%>
-<%- unless fa_meta.empty? -%>
-  <div class="fa-meta">
-<%- fa_meta.each do |line| -%>
-    <p><%= ead_inline(line) %></p>
-<%- end -%>
-  </div>
-<%- end -%>
 </section>
 
 <section class="fa-overview" aria-labelledby="overview-heading">
@@ -62,6 +49,16 @@
     <dd><%= h(record['level'].capitalize) %></dd>
 <%- end -%>
   </dl>
+<%- fa_meta = [record['finding_aid_author'], record['finding_aid_date'],
+               record['finding_aid_language_note'], record['finding_aid_edition_statement']]
+              .compact.map(&:to_s).reject(&:empty?) -%>
+<%- unless fa_meta.empty? -%>
+  <div class="fa-meta">
+<%- fa_meta.each do |line| -%>
+    <p><%= ead_inline(line) %></p>
+<%- end -%>
+  </div>
+<%- end -%>
 </section>
 
 <%- ordered_notes(record).each do |note| -%>
