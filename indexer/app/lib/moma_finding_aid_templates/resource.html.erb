@@ -10,6 +10,9 @@
 -%>
 <section class="fa-head" id="top">
   <h1 class="fa-title"><%= display_title(record) %></h1>
+<%- if abstract = record['notes'].find{|note| note['type'] == 'abstract'} -%>
+  <%= render_note_body(abstract) %>
+<%- end -%>
 <%- if record['id_0'] && !record['id_0'].to_s.empty? -%>
   <p class="fa-id"><%= h(record['id_0']) %></p>
 <%- end -%>
@@ -62,6 +65,7 @@
 </section>
 
 <%- ordered_notes(record).each do |note| -%>
+<%- next if note['type'] == 'abstract' -%>
 <section class="fa-note note-<%= h(note['type']) %>">
 <%- if note['label'] && !note['label'].to_s.empty? -%>
   <h2><%= h(note['label']) %></h2>
