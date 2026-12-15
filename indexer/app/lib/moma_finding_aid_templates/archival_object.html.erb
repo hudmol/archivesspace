@@ -38,9 +38,9 @@
 </section>
 <%- else -%>
 <div class="fa-item moma-item <%= record['has_digital_object'] ? 'moma-has-do' : '' %>" style="--depth: <%= depth(record) %>"<%= record['ref_id'] ? %( id="#{h(record['ref_id'])}") : '' %>>
-  <div class="item-id"><%= h(container_id(record)) %></div>
+  <div class="item-id"><strong><%= h(container_id(record)) %></strong></div>
   <div class="item-body">
-    <span class="item-title"><%= display_title(record) %></span>
+    <span class="item-title"><strong><%= display_title(record) %></strong></span>
 <%- digital_object_links(record).each do |di| -%>
     <div class="fa-do"><a href="<%= h(di[:uri]) %>" target="_blank"><span class="fa fa-file-image-o"></span> <%= h(di[:display_name]) %></a></div>
 <%- end -%>
