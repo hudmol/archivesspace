@@ -3,7 +3,7 @@
 <dl id="facets" aria-labelledby="additional-filters-heading">
 
   <%
-    preferred_facet_order = %w(repository primary_type agents subjects langcode)
+    preferred_facet_order = %w(repository primary_type agents moma_classification subjects langcode)
     ordered_facet_types = @facets.keys.sort{|a,b|
       if preferred_facet_order.include?(a) && preferred_facet_order.include?(b)
         preferred_facet_order.index(a) <=> preferred_facet_order.index(b)
